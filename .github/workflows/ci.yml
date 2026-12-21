@@ -1,0 +1,33 @@
+name: Krikbuzz Live CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+      - name: Install backend
+        working-directory: server
+        run: npm install
+      - name: Generate Prisma client
+        working-directory: server
+        run: npx prisma generate
+      - name: Backend smoke test
+        working-directory: server
+        run: npm test
+      - name: Install frontend
+        working-directory: client
+        run: npm install
+      - name: Build frontend
+        working-directory: client
+        run: npm run build

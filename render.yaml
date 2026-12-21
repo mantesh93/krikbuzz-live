@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    plan: free
+    buildCommand: cd server && npm install && npx prisma generate && cd ../client && npm install && npm run build
+    startCommand: cd server && npx prisma db push && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.local
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: SIMULATOR_INTERVAL_MS
+        value: "3000"
